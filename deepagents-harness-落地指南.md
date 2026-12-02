@@ -8,9 +8,9 @@
 
 ---
 
-## Part 0 · 先纠正三个认知（不然又会读成一堆漂亮话）
+## Part 0 · 先纠正三个认知
 
-1. **deepagents 里没有一个叫 `Harness` 的类。** 它说的 "harness" 是 `create_deep_agent` 这个工厂函数：它把模型、工具、一组 middleware、后端拼起来，返回一个 LangGraph 编译好的图（`CompiledStateGraph`）。真正的"循环"是 LangGraph 的 agent loop 在跑。同样要澄清：**Claude Agent SDK 里也没有 `Harness` 类**——`HarnessProfile` 是 deepagents 自己的概念（beta），Claude API 那边的 `tool_runner` 是另一个帮助器。别被"harness"这个词绕进去。
+1. **deepagents 里 `create_deep_agent` 这个工厂函数：它把模型、工具、一组 middleware、后端拼起来，返回一个 LangGraph 编译好的图（`CompiledStateGraph`）。真正的"循环"是 LangGraph 的 agent loop 在跑。同样要澄清：**Claude Agent SDK 里也没有 `Harness` 类**——`HarnessProfile` 是 deepagents 自己的概念（beta），Claude API 那边的 `tool_runner` 是另一个帮助器。别被"harness"这个词绕进去。
 
 2. **Claude Code 的本质可以拆成六件事，deepagents 把这六件事做成了可插拔的 building block。** Claude Code = 一个循环 + 工具集 + 子代理 + 权限/HITL + 记忆(CLAUDE.md) + 技能/MCP。deepagents 的对应物分别是：`create_deep_agent`（循环）、`FilesystemMiddleware`（工具）、`SubAgent`（子代理）、`FilesystemPermission` + `interrupt_on`（权限）、`memory=`（记忆）、`skills=`（技能）。**你开发一款 harness 应用，本质就是"选这六块积木、排好顺序、再套一层自己的壳"。**
 
