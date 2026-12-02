@@ -1,7 +1,7 @@
 # AgentScope EGM 开发手册（Pilot 合集）
 
 > 生成日期：2026-12-02。
-> 本文由 `_egm_docs/` 下的 12 个分册合并而成；分册版本保留用于按模块维护。
+> 本文是 AgentScope EGM 分析的完整合集（Pilot），共 12 个部分。
 > 源码链接相对于本文件（`AgentScope/` 根目录）；行号基于当前工作区快照，可能随上游更新漂移。
 
 ## 目录
@@ -83,7 +83,7 @@
 - **源码链接**：引用具体符号/行为时，链接文字写成 `文件名.py:行号`，例如
   [`_agent.py:1060`](agentscope/src/agentscope/agent/_agent.py#L1060)。
 - **文件级链接**：引用整个模块/示例时，可以省略行号，例如 [examples/console](agentscope/examples/console/README.md)。
-- 链接路径**相对于当前 Markdown 文件**；`manual/` 与 `contracts/` 下的文件到源码是 `../../agentscope/...`。
+- 链接路径**相对于本合集文件**（`AgentScope/` 根目录）；源码链接写作 `agentscope/...`。
 - 结论只写源码能直接支撑的内容；推断会标“推断”，尚未复核的选型判断会标“初步”。
 - 行号以当前工作区快照为准，上游更新后可能漂移；可用 `egm-drift-report` 复查。
 - 测试命令默认在仓库的 `agentscope/` 目录下执行（例如 `cd agentscope && pytest tests/...`）。
@@ -98,27 +98,6 @@
 | **Elephant** | 带仓库上下文写手册，串联真实调用链 |
 | **Goldfish** | 用新鲜上下文评审文档，避免“自己写、自己信” |
 | **Drift Report** | 后续对契约与源码做一致性检查 |
-
-### 目录结构
-
-```text
-_egm_docs/
-├── README.md                  # 本文件：总索引与术语表
-├── 00-repo-map.md             # 仓库全景：核心/文档/demo、场景、短板、范式、运行时约束
-├── contracts/                 # EGM Peanuts：模块级 Interface / Invariants / Side Effects / Verification
-│   ├── agent.md
-│   ├── middleware.md
-│   ├── skill.md
-│   └── mcp.md
-├── manual/                    # EGM Elephant：机制 + 开发配方
-│   ├── 00-quickstart.md       # 最小可运行骨架
-│   ├── 01-agent-loop.md
-│   ├── 02-middleware.md
-│   ├── 03-skill.md
-│   └── 04-mcp.md
-└── reviews/
-    └── pilot-review.md        # EGM Goldfish：评审结论与修正记录
-```
 
 ### 下一步（Phase 1 / Phase 2）
 
@@ -398,7 +377,7 @@ asyncio.run(main())
 
 - `UserMsg` 会把字符串自动包成 `TextBlock`（[`UserMsg`](agentscope/src/agentscope/message/_base.py#L585)）。
 - `reply` 返回最终 `Msg`；`get_text_content()` 只拼接顶层文本块（[`get_text_content`](agentscope/src/agentscope/message/_base.py#L160)）。
-- 这个最小示例**不挂工具**，确保第一次运行就能拿到回复。工具调用、用户确认与 HITL 往返见 [01-agent-loop.md](01-agent-loop.md) §5。
+- 这个最小示例**不挂工具**，确保第一次运行就能拿到回复。工具调用、用户确认与 HITL 往返见 [01-agent-loop.md](#part-agent) §5。
 - 如果一定要在示例里用 `Bash`：只有**非只读**命令才会触发确认；`ls` / `find` 等只读命令会走只读快速路径自动 `ALLOW`。Windows 上 `Bash` 实际走 `cmd /c`，可以改用 `PowerShell()`。SDK 脚本没有交互确认 UI；需要确认时按 01 §5 用 `UserConfirmResultEvent` 完成往返。
 
 ### 5. 流式消费
@@ -423,7 +402,7 @@ async def stream_reply(agent) -> None:
 ```
 
 - `reply_stream` 默认过滤最终 `Msg`；只有 `yield_final_msg=True` 才会把它交给调用方（[`reply_stream`](agentscope/src/agentscope/agent/_agent.py#L283)）。
-- `AgentEvent` 是联合类型别名，基类是 `EventBase`（[`event/_event.py:69`](agentscope/src/agentscope/event/_event.py#L69)、[`event/_event.py:591`](agentscope/src/agentscope/event/_event.py#L591)）。完整事件表见 [01-agent-loop.md](01-agent-loop.md) §3。
+- `AgentEvent` 是联合类型别名，基类是 `EventBase`（[`event/_event.py:69`](agentscope/src/agentscope/event/_event.py#L69)、[`event/_event.py:591`](agentscope/src/agentscope/event/_event.py#L591)）。完整事件表见 [01-agent-loop.md](#part-agent) §3。
 
 ### 6. 最小自定义工具
 
@@ -453,10 +432,10 @@ agent = Agent(..., toolkit=Toolkit(tools=[weather_tool]))
 
 ### 7. 接下来读什么
 
-- 循环、事件、HITL：[01-agent-loop.md](01-agent-loop.md)
-- 中间件：[02-middleware.md](02-middleware.md)
-- Skill：[03-skill.md](03-skill.md)
-- MCP：[04-mcp.md](04-mcp.md)
+- 循环、事件、HITL：[01-agent-loop.md](#part-agent)
+- 中间件：[02-middleware.md](#part-middleware)
+- Skill：[03-skill.md](#part-skill)
+- MCP：[04-mcp.md](#part-mcp)
 - 完整可运行示例：[`examples/console`](agentscope/examples/console/README.md)
 
 
@@ -466,7 +445,7 @@ agent = Agent(..., toolkit=Toolkit(tools=[weather_tool]))
 
 
 > 目标：读完这一章，你能准确回答“一次 `agent.reply()` 到底发生了什么”，并知道改循环、改输入、改工具执行、改模型调用时该动哪里。
-> 前置：先跑通 [00-quickstart.md](00-quickstart.md) 的最小示例。
+> 前置：先跑通 [00-quickstart.md](#part-quickstart) 的最小示例。
 
 ### 1. 本章解决什么问题
 
@@ -754,7 +733,7 @@ result = msg.structured_output  # dict
 
 - 运行时状态注入：`_inject_runtime_state`（[`_agent.py:1394`](agentscope/src/agentscope/agent/_agent.py#L1394)），由 `InjectionConfig` 控制。
 - 压缩：`compress_context`（[`_agent.py:381`](agentscope/src/agentscope/agent/_agent.py#L381)）→ `_compress_context_impl`（[`_agent.py:489`](agentscope/src/agentscope/agent/_agent.py#L489)）。
-- 要无侵入地改，优先用 `on_compress_context` / `on_reasoning` 中间件，见 [02-middleware.md](02-middleware.md)。
+- 要无侵入地改，优先用 `on_compress_context` / `on_reasoning` 中间件，见 [02-middleware.md](#part-middleware)。
 
 #### 6.7 给 Agent 加一个最小工具
 
@@ -827,7 +806,7 @@ pytest tests/agent_basic_test.py tests/agent_interrupt_test.py \
 
 ### 9. 下一步
 
-循环里的“横向扩展点”几乎都在中间件。读 [02-middleware.md](02-middleware.md)，看如何在不改 `Agent` 的前提下加日志、预算、模型路由和记忆。
+循环里的“横向扩展点”几乎都在中间件。读 [02-middleware.md](#part-middleware)，看如何在不改 `Agent` 的前提下加日志、预算、模型路由和记忆。
 对应契约：[contracts/agent.md](#part-contract-agent)。
 
 
@@ -837,7 +816,7 @@ pytest tests/agent_basic_test.py tests/agent_interrupt_test.py \
 
 
 > 目标：你能判断一个需求应该挂到哪个钩子，写出一个不会踩状态/顺序坑的中间件，并知道 Agent 中间件与 Tool 中间件的区别。
-> 前置：先读 [01-agent-loop.md](01-agent-loop.md)，了解 `reply` → `_next_action` → `_reasoning` / `_acting` 的主循环。
+> 前置：先读 [01-agent-loop.md](#part-agent)，了解 `reply` → `_next_action` → `_reasoning` / `_acting` 的主循环。
 
 ### 1. 本章解决什么问题
 
@@ -1274,7 +1253,7 @@ pytest tests/middleware_test.py tests/middleware_budget_test.py \
 
 ### 11. 下一步
 
-Skill 与 MCP 都是“能力接入”，但接入点完全不同：Skill 走**系统提示 + `Skill` 工具**，MCP 走**工具发现 + `MCPTool` 适配**。继续读 [03-skill.md](03-skill.md) 和 [04-mcp.md](04-mcp.md)。
+Skill 与 MCP 都是“能力接入”，但接入点完全不同：Skill 走**系统提示 + `Skill` 工具**，MCP 走**工具发现 + `MCPTool` 适配**。继续读 [03-skill.md](#part-skill) 和 [04-mcp.md](#part-mcp)。
 对应契约：[contracts/middleware.md](#part-contract-middleware)。
 
 
@@ -1284,7 +1263,7 @@ Skill 与 MCP 都是“能力接入”，但接入点完全不同：Skill 走**�
 
 
 > 目标：你能写一个可被 Agent 发现的 `SKILL.md`，理解它为什么“不是工具”，并知道从加载到执行、以及信任边界上的完整链路。
-> 前置：先读 [01-agent-loop.md](01-agent-loop.md) 和 [02-middleware.md](02-middleware.md)。
+> 前置：先读 [01-agent-loop.md](#part-agent) 和 [02-middleware.md](#part-middleware)。
 
 ### 1. 本章解决什么问题
 
@@ -1535,7 +1514,7 @@ class MyLoader(SkillLoaderBase):
 Skill 本身**不会**注册任何工具。如果技能要求 Agent 使用某个工具：
 
 - 把该工具放在同一个 `ToolGroup` 的 `tools` 里；
-- 或通过 MCP 注册（见 [04-mcp.md](04-mcp.md)）；
+- 或通过 MCP 注册（见 [04-mcp.md](#part-mcp)）；
 - 或在技能正文里明确“调用现有的 `Bash` / `Read` / `Grep`”。
 
 #### 6.6 调试技能是否被看到
@@ -1610,7 +1589,7 @@ pytest tests/skill_loader_test.py tests/toolkit_skill_test.py
 
 ### 10. 下一步
 
-Skill 是“把知识给模型”，MCP 是“把外部工具给模型”。继续读 [04-mcp.md](04-mcp.md)，看 `MCPClient` 如何处理连接、工具发现、权限与进度流。
+Skill 是“把知识给模型”，MCP 是“把外部工具给模型”。继续读 [04-mcp.md](#part-mcp)，看 `MCPClient` 如何处理连接、工具发现、权限与进度流。
 对应契约：[contracts/skill.md](#part-contract-skill)。
 
 
@@ -1620,7 +1599,7 @@ Skill 是“把知识给模型”，MCP 是“把外部工具给模型”。继�
 
 
 > 目标：你能为场景选择正确的 stdio/HTTP、stateful/stateless 组合，理解工具从“服务器发现”到“模型调用”的完整路径，并知道权限模式、生命周期和信任边界上的约束。
-> 前置：先读 [01-agent-loop.md](01-agent-loop.md) 的权限与 HITL 小节。
+> 前置：先读 [01-agent-loop.md](#part-agent) 的权限与 HITL 小节。
 
 ### 1. 本章解决什么问题
 
@@ -2144,7 +2123,7 @@ Pilot 的四个模块到此结束。Phase 1 会扩展 `workspace` / 沙箱、`pe
    `_receive_reply_end` 初始为 `False`（[`_agent.py:994`](agentscope/src/agentscope/agent/_agent.py#L994)），收到 `ReplyEndEvent` 时置真（[`_agent.py:998`](agentscope/src/agentscope/agent/_agent.py#L998)）；`_reply_impl` 只有看到该标志才真正退出（[`_agent.py:1194`](agentscope/src/agentscope/agent/_agent.py#L1194)）。中间件可以“吞掉”该事件来强制再来一轮，但连续两次无进展会抛 `RuntimeError`；**中断结束不能被吞掉继续**。
 
 2. **中间件只在构造时分桶一次。**
-   `Agent.__init__` 用 `is_implemented` 生成七个列表（[`_agent.py:237`](agentscope/src/agentscope/agent/_agent.py#L237)）。运行中修改 `middlewares` 列表不会生效。中间件侧的对应约束见 [`middleware.md`](middleware.md) §3 第 2 条。
+   `Agent.__init__` 用 `is_implemented` 生成七个列表（[`_agent.py:237`](agentscope/src/agentscope/agent/_agent.py#L237)）。运行中修改 `middlewares` 列表不会生效。中间件侧的对应约束见 [`middleware.md`](#part-contract-middleware) §3 第 2 条。
 
 3. **`_next_action` 必须是只读决策。**
    文档字符串明确“Read-only: all side effects are performed by the caller `_reply_impl`”（[`_agent.py:3674`](agentscope/src/agentscope/agent/_agent.py#L3674)）。不要在 `_next_action` 里改状态。
@@ -2563,7 +2542,7 @@ MCP 测试可能依赖外部服务器、`npx`、网络或容器；以测试文�
 
 
 > 日期：2026-12-02。
-> 评审对象：`_egm_docs/README.md`、`00-repo-map.md`、`contracts/{agent,middleware,skill,mcp}.md`、`manual/{01-agent-loop,02-middleware,03-skill,04-mcp}.md`。
+> 评审对象：本合集的 Part 0–11。
 > 方法：5 个新鲜上下文 Goldfish 评审员，分别从**代码准确性、可理解性、文档结构、技术写作、架构判断**五个角度评审；评审员只读，不修改文件。
 > 结论：**无未解决的 blocker**。修订后所有相对链接与 `#L行号` 锚点均可解析；遗留项见 §5。
 
@@ -2581,7 +2560,7 @@ MCP 测试可能依赖外部服务器、`npx`、网络或容器；以测试文�
 
 | # | 发现 | 来源 | 修正 |
 |---|---|---|---|
-| B1 | `README.md` 引用不存在的 `reviews/pilot-review.md`，目录树与磁盘不一致 | 结构 / 文风 / 代码 / 可理解性 | 已创建本文件；README 目录树已同步 |
+| B1 | 索引引用不存在的评审文件，目录与磁盘不一致 | 结构 / 文风 / 代码 / 可理解性 | 已创建评审部分；合集目录已同步 |
 | B2 | `manual/01` 把 `event/_event.py:69` 的 `EventBase` 误写成 `AgentEvent` 基类 | 代码准确性 | 已改为：`EventBase` 是基类（`:69`），`AgentEvent` 是联合类型别名（`:591`）；并补充“不要继承 `AgentEvent`” |
 | B3 | `manual/04` 说 `Toolkit.call_tool` 把 `ToolChunk` 转成 `ToolResult*Event` | 代码准确性 | 已改为：`Toolkit.call_tool` 只 yield `ToolChunk`/`ToolResponse`；转换在 Agent 的 `_convert_tool_chunk_to_event`（`_agent.py:4067`） |
 | B4 | `manual/04` 把 MCP 工具写成“无条件 ASK，每次都要用户确认” | 代码准确性 / 架构 | 已改为按 `PermissionMode` 的矩阵：`DEFAULT` ASK、`DONT_ASK` DENY、`BYPASS` ALLOW、`EXPLORE` 拒绝非只读 |
@@ -2691,7 +2670,7 @@ MCP 测试可能依赖外部服务器、`npx`、网络或容器；以测试文�
 | 04 §8.1 Windows 路径写死 | 改为 `sys.platform` 选择路径，并补 Windows `npx` shim 说明 |
 | quickstart 缺 DashScope key 入口/OpenAI 替代 | 补控制台链接与模型/凭证 `__init__.py` 指针 |
 
-第二轮复核确认通过：README 目录树/Phase 划分、quickstart import、01 §5 的“挂起/结束/schema”说明。
+第二轮复核确认通过：合集目录/Phase 划分、quickstart import、01 §5 的“挂起/结束/schema”说明。
 
 ### 8. 第三轮复审（代码准确性）
 
